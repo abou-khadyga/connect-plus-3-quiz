@@ -1625,29 +1625,41 @@ async function leaderboardScreen(examId){
       </div>`).join("");
   };
 
+  const pctTxt = p => (Math.round(p*10)/10).toString().replace(/\.0$/,"") + "%";
+  const exTxt = n => n===1 ? "امتحان واحد" : n===2 ? "امتحانين" : (n<=10 ? num(n)+" امتحانات" : num(n)+" امتحان");
   const renderAll = rows=>{
-    head.innerHTML = `<b>كل الامتحانات</b><br><span class="lbunit">كل محاولة في سطر لوحدها · وكل امتحان ${num(30)} درجة</span>`;
-    if(!rows.length){
+    const valid = new Set(EXAMS.map(e=>e.id));
+    const mine = (rows||[]).filter(r=>valid.has(String(r.exam||"")));
+    head.innerHTML = `<b>كل الامتحانات</b><br><span class="lbunit">مجموع كل طالب · عدد الامتحانات · النسبة</span>`;
+    const agg = new Map();
+    mine.forEach(r=>{
+      const k = String(r.name||"").trim();
+      if(!k) return;
+      const a = agg.get(k) || {name:k, score:0, max:0, n:0};
+      a.score += Number(r.score)||0;
+      a.max += Number(r.max)||30;
+      a.n += 1;
+      agg.set(k,a);
+    });
+    const list = [...agg.values()].map(a=>Object.assign({}, a, {pct: a.max ? a.score/a.max*100 : 0}))
+      .sort((x,y)=> (y.pct-x.pct) || (y.score-x.score) || (y.n-x.n))
+      .slice(0,20);
+    if(!list.length){
       if(panel) panel.style.display="none";
       pod.style.display="block"; pod.innerHTML = zero(); box.innerHTML=""; wireZero(); return;
     }
-    const list = rows.slice().sort((a,b)=>{
-      const ra=a.max?a.score/a.max:0, rb=b.max?b.score/b.max:0;
-      if(rb!==ra) return rb-ra;
-      return (b.score||0)-(a.score||0);
-    }).slice(0,20);
     if(panel) panel.style.display=""; pod.style.display="";
     const top = list.slice(0,3), order=[0,1,2];
     pod.innerHTML = order.filter(k=>top[k]).map(k=>`
       <div class="pod p${k+1}">
         <div class="pmedal">${ar(k+1)}</div>
         <div class="pname">${esc(top[k].name)}</div>
-        <div class="pscore"><bdi>${num(top[k].score)}</bdi> من <bdi>${num(top[k].max)}</bdi></div>
+        <div class="pscore"><bdi>${pctTxt(top[k].pct)}</bdi></div>
       </div>`).join("");
     box.innerHTML = list.map((x,i)=>`
       <div class="lrow ${i===0?"g1":i===1?"g2":i===2?"g3":""}">
         <div class="rk">${ar(i+1)}</div>
-        <div class="nm">${esc(x.name)}<div class="ex2">${esc(x.title||"")}</div></div>
+        <div class="nm">${esc(x.name)}<div class="ex2">${exTxt(x.n)} · ${pctTxt(x.pct)}</div></div>
         <div class="sc"><bdi>${num(x.score)}</bdi> من <bdi>${num(x.max)}</bdi></div>
       </div>`).join("");
   };
@@ -1656,7 +1668,7 @@ async function leaderboardScreen(examId){
     box.innerHTML = `<div class="empty"><span class="spin"></span> بجيب النتائج…</div>`;
     pod.innerHTML=""; pod.style.display="";
     const sel=$("#lbsel"); if(sel) sel.value = scope;
-    const note=$("#lbnote"); if(note) note.textContent = (scope==="all" ? "أعلى 20 محاولة" : "أعلى 10 نتائج") + " · والاسم اللي الطالب بيكتبه هو اللي بيظهر هنا.";
+    const note=$("#lbnote"); if(note) note.textContent = (scope==="all" ? "أعلى 20 طالب" : "أعلى 10 نتائج") + " · والاسم اللي الطالب بيكتبه هو اللي بيظهر هنا.";
     try{
       if(scope==="all"){
         const res = await api({action:"all"});
