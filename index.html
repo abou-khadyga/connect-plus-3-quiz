@@ -1234,7 +1234,7 @@ function startScreen(){
   app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ state.group=b.dataset.g; startScreen(); });
   app.querySelectorAll(".ex").forEach(b=>b.onclick=()=>{ state.examId=b.dataset.e; startScreen(); });
   $("#go").onclick = ()=> { if(!state.name.trim()||!state.examId) return; state.answers={}; state.i=0; state.result=null; quizScreen(); };
-  $("#lb").onclick = ()=> leaderboardScreen(state.examId||"e1");
+  $("#lb").onclick = ()=> leaderboardScreen("all");
 }
 
 /* ============ شاشة السؤال ============ */
@@ -1560,7 +1560,7 @@ function resultScreen(){
     try{ await navigator.clipboard.writeText(link); toast("اللينك اتنسخ — الصقه في تعليق على البوست"); }
     catch(e){ $("#linkwrap").innerHTML = `<div class="linkbox">${esc(link)}</div><p class="hint">انسخ اللينك ده يدوي والصقه في تعليق على بوست المدرسة.</p>`; }
   };
-  $("#lb").onclick = ()=> leaderboardScreen(r.examId);
+  $("#lb").onclick = ()=> leaderboardScreen("all");
   $("#again").onclick = ()=>{ state.answers={}; state.i=0; state.result=null; state.group="allx"; startScreen(); };
   if(r.id){ $("#linkwrap").innerHTML = `<div class="linkbox">${esc(link)}</div>`; }
 }
@@ -1699,7 +1699,7 @@ async function sharedCard(id){
     </div>`;
   const canvas = drawCard(r2); canvas.style.width="100%"; $("#cardholder").appendChild(canvas);
   $("#go").onclick = startScreen;
-  $("#lb").onclick = ()=> leaderboardScreen(r.exam || "e1");
+  $("#lb").onclick = ()=> leaderboardScreen("all");
 }
 
 /* ============ تشغيل ============ */
