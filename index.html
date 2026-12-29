@@ -1089,7 +1089,7 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPgAAAEkCAIAAACNOGu8
 const EXAM_MINUTES = 90;
 const AUDIO_BASE = "audio/";
 
-const state = { name:"", examId:"", group:"unit", answers:{}, i:0, result:null, view:"start", shared:null, deadline:0 };
+const state = { name:"", examId:"", group:"allx", answers:{}, i:0, result:null, view:"start", shared:null, deadline:0 };
 const logoImg = new Image(); logoImg.src = LOGO;
 let clockH = null;
 const $ = (s,r=document)=>r.querySelector(s);
@@ -1207,8 +1207,8 @@ if(window.speechSynthesis) speechSynthesis.getVoices();
 /* ============ شاشة البداية ============ */
 function startScreen(){
   stopClock(); state.deadline=0; state.view="start";
-  const groups = {unit:"امتحان كل وحدة", mid:"مراجعة الوحدات 1 إلى 3", all:"شامل كل الوحدات"};
-  const list = EXAMS.filter(e=>e.group===state.group);
+  const groups = {allx:"كل الامتحانات", unit:"امتحان كل وحدة", mid:"مراجعة الوحدات 1 إلى 3", all:"شامل كل الوحدات"};
+  const list = state.group==="allx" ? EXAMS.slice() : EXAMS.filter(e=>e.group===state.group);
   app.innerHTML = `
   <div class="pad">
     <h2 class="sec">امتحان Connect Plus 3</h2>
@@ -1561,7 +1561,7 @@ function resultScreen(){
     catch(e){ $("#linkwrap").innerHTML = `<div class="linkbox">${esc(link)}</div><p class="hint">انسخ اللينك ده يدوي والصقه في تعليق على بوست المدرسة.</p>`; }
   };
   $("#lb").onclick = ()=> leaderboardScreen(r.examId);
-  $("#again").onclick = ()=>{ state.answers={}; state.i=0; state.result=null; startScreen(); };
+  $("#again").onclick = ()=>{ state.answers={}; state.i=0; state.result=null; state.group="allx"; startScreen(); };
   if(r.id){ $("#linkwrap").innerHTML = `<div class="linkbox">${esc(link)}</div>`; }
 }
 
@@ -1590,7 +1590,7 @@ async function leaderboardScreen(examId){
       <button class="btn ghost" id="back">رجوع للامتحانات</button>
     </div>
   </div>`;
-  $("#back").onclick = ()=> state.result? resultScreen() : startScreen();
+  $("#back").onclick = ()=>{ if(state.result) return resultScreen(); state.group="allx"; startScreen(); };
 
   const pod=$("#podium"), box=$("#lb"), panel=document.querySelector(".lbpanel"), head=$("#lbcur");
   const zero = ()=>`
@@ -1689,7 +1689,7 @@ async function sharedCard(id){
     app.innerHTML = `<div class="pad"><h2 class="sec">الكارت مش موجود</h2>
       <p class="sub">اللينك ده مش شغال أو الكارت اتشال. تقدر تعمل امتحان وتطلع كارتك انت.</p>
       <button class="btn" id="go">ادخل الامتحان</button></div>`;
-    $("#go").onclick = startScreen; return;
+    $("#go").onclick = ()=>{ state.group="allx"; startScreen(); }; return;
   }
   const r2 = {name:r.name, score:r.score, max:r.max, correct:r.correct, total:r.total, examTitle:r.title, when:r.ts};
   app.innerHTML = `<div class="pad">
