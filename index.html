@@ -1123,11 +1123,24 @@ function api(params){
 }
 
 /* ============ أدوات ============ */
+const NUMW={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",thirteen:"13",fourteen:"14",fifteen:"15",sixteen:"16",seventeen:"17",eighteen:"18",nineteen:"19",twenty:"20",thirty:"30",forty:"40",fifty:"50",sixty:"60",seventy:"70",eighty:"80",ninety:"90",hundred:"100"};
 function norm(s){
-  return String(s||"").toLowerCase()
-    .replace(/[\u2018\u2019\u201c\u201d]/g,"'")
-    .replace(/[.,!?;:"']/g," ")
+  let t = String(s==null?"":s).toLowerCase()
+    .replace(/[\u2018\u2019\u201c\u201d\u02bc]/g,"'")
+    .replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/\bshan't\b/g,"shall not")
+    .replace(/n't\b/g," not")
+    .replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will").replace(/'m\b/g," am")
+    .replace(/['\u2019]/g,"")
+    .replace(/[\u2013\u2014-]/g," ")
+    .replace(/[.,!?;:"()\[\]{}]/g," ")
     .replace(/\s+/g," ").trim();
+  return t.split(" ").map(w=>NUMW[w]||w).join(" ");
+}
+function saidLike(val, ans){
+  const a=norm(val), b=norm(ans);
+  if(!b) return false;
+  if(a===b) return true;
+  return (" "+a+" ").indexOf(" "+b+" ")>-1;
 }
 function lev(a,b){
   a=norm(a); b=norm(b);
@@ -1178,10 +1191,10 @@ function itemMarks(section){ return section.marks / section.items.length; }
 function correct(it, section, val){
   if(val===undefined || val===null || val==="") return false;
   if(section.t==="tf"||section.t==="yn"||section.t==="mcq") return String(val)===String(it.ans);
-  if(section.t==="order") return norm(val)===norm(it.ans);
-  if(section.t==="listen"||section.t==="letters") return norm(val)===norm(it.ans);
-  if(section.t==="box") return norm(val)===norm(it.ans) || (it.alt && norm(val)===norm(it.alt));
-  if(section.t==="copy") return lev(val,it.ans)>=0.999;
+  if(section.t==="order") return saidLike(val, it.ans);
+  if(section.t==="listen"||section.t==="letters") return saidLike(val, it.ans);
+  if(section.t==="box") return saidLike(val, it.ans) || (it.alt && saidLike(val, it.alt));
+  if(section.t==="copy") return saidLike(val, it.ans) || lev(val,it.ans)>=0.999;
   return false;
 }
 function creditFor(it, section, val){
