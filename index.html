@@ -76,7 +76,7 @@ input.name,.inp{
 .sect h3{margin:8px 0 2px;font-size:16px;color:var(--green)}
 .sect .en{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
 .qbox{padding:10px 16px 18px}
-.passage{background:#fff;border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.85;direction:ltr;text-align:left;color:#1e3229;margin-bottom:12px}
+.passage{background:#fff;border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:12px;padding:12px;font-size:15.5px;line-height:1.95;direction:ltr;text-align:left;color:#1e3229;margin-bottom:12px;max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .qtext{font-size:17px;line-height:1.9;direction:ltr;text-align:left;color:#12261d;font-weight:600;margin:6px 0 14px}
 .qtext.ar{direction:rtl;text-align:right;font-weight:600}
 .wordbox{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;justify-content:center}
@@ -1293,6 +1293,7 @@ function quizScreen(){
       <input class="inp typing" id="ans" maxlength="6" placeholder="؟" value="${esc(val||"")}" autocomplete="off" spellcheck="false" dir="ltr">`;
   } else if(s.t==="box"){
     body = `
+      ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="wordbox">${s.box.map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div>
       ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="qtext">${it.n?("الفراغ رقم "+ar(it.n)):esc(it.q||"")}</div>
@@ -1314,9 +1315,10 @@ function quizScreen(){
       </div>`;
   } else if(s.t==="mcq"){
     body = `
+      ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="qtext">${esc(it.q)}</div>
       <div class="opts">
-        ${it.opts.map((o,i)=>`<button class="opt ${String(val)===String(i)?"on":""}" data-v="${i}"><span class="k">${"ab"[i]||i}</span>${esc(o)}</button>`).join("")}
+        ${it.opts.map((o,i)=>`<button class="opt ${String(val)===String(i)?"on":""}" data-v="${i}"><span class="k">${"abcd"[i]||i}</span>${esc(o)}</button>`).join("")}
       </div>`;
   } else if(s.t==="order"){
     const picked = Array.isArray(val)?val:[];
@@ -1326,7 +1328,10 @@ function quizScreen(){
       <div class="orderarea" id="area" dir="ltr">${picked.map(i=>`<span class="chip" data-rm="${i}">${esc(it.words[i])}</span>`).join("")||'<span style="color:#9bb0a5;font-size:13px">…</span>'}</div>
       <div class="wordbox pool" style="margin-top:12px" dir="ltr">${rest.map(x=>`<span class="chip" data-add="${x.i}">${esc(x.w)}</span>`).join("")}</div>`;
   } else if(s.t==="open"){
+    const carryPassage = (()=>{ for(let k=(cur.si-1);k>=0;k--){ const ps=exam.sections[k]; if(ps && ps.passage) return ps.passage; } return ""; })();
+    const openPassage = s.passage || (String(s.ar||"").indexOf("اقرأ")>-1 ? carryPassage : "");
     body = `
+      ${openPassage?`<div class="passage">${esc(openPassage)}</div>`:""}
       <div class="qtext">${esc(it.q)}</div>
       <textarea class="copy" id="ans" placeholder="Write your answer here" spellcheck="false" dir="ltr">${esc(val||"")}</textarea>`;
   } else if(s.t==="para"){
