@@ -1323,8 +1323,8 @@ function quizScreen(){
     const rest = it.words.map((w,i)=>({w,i})).filter(x=>!picked.includes(x.i));
     body = `
       <div class="qtext" style="font-size:13px;color:#5d6f66">اضغط الكلمات بالترتيب الصح</div>
-      <div class="orderarea" id="area">${picked.map(i=>`<span class="chip" data-rm="${i}">${esc(it.words[i])}</span>`).join("")||'<span style="color:#9bb0a5;font-size:13px">…</span>'}</div>
-      <div class="wordbox pool" style="margin-top:12px">${rest.map(x=>`<span class="chip" data-add="${x.i}">${esc(x.w)}</span>`).join("")}</div>`;
+      <div class="orderarea" id="area" dir="ltr">${picked.map(i=>`<span class="chip" data-rm="${i}">${esc(it.words[i])}</span>`).join("")||'<span style="color:#9bb0a5;font-size:13px">…</span>'}</div>
+      <div class="wordbox pool" style="margin-top:12px" dir="ltr">${rest.map(x=>`<span class="chip" data-add="${x.i}">${esc(x.w)}</span>`).join("")}</div>`;
   } else if(s.t==="open"){
     body = `
       <div class="qtext">${esc(it.q)}</div>
@@ -1387,7 +1387,6 @@ function quizScreen(){
   });
   $("#prev").onclick = ()=>{ if(state.i>0){ state.i--; quizScreen(); } };
   $("#next").onclick = ()=>{
-    if(s.t==="order"){ const a=state.answers[cur.key]; set(Array.isArray(a)?a.join(" "):""); }
     if(state.i < items.length-1){ state.i++; quizScreen(); window.scrollTo({top:0,behavior:"smooth"}); }
     else finishExam();
   };
