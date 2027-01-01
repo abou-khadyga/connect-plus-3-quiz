@@ -1293,8 +1293,7 @@ function quizScreen(){
       <input class="inp typing" id="ans" maxlength="6" placeholder="؟" value="${esc(val||"")}" autocomplete="off" spellcheck="false" dir="ltr">`;
   } else if(s.t==="box"){
     body = `
-      ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
-      <div class="wordbox">${s.box.map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div>
+      <div class="wordbox" dir="ltr">${s.box.map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div>
       ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="qtext">${it.n?("الفراغ رقم "+ar(it.n)):esc(it.q||"")}</div>
       <input class="inp typing" id="ans" placeholder="اكتب الكلمة" value="${esc(val||"")}" autocomplete="off" spellcheck="false" dir="ltr">`;
